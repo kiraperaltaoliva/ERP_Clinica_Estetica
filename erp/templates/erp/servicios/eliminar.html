@@ -1,0 +1,57 @@
+{% extends 'erp/base.html' %}
+
+{% block title %}Eliminar Servicio - Clínica Estética ERP{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col">
+        <h1>Eliminar Servicio</h1>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="card border-danger">
+            <div class="card-header bg-danger text-white">
+                <h5>Confirmar Eliminación</h5>
+            </div>
+            <div class="card-body">
+                <p class="lead">¿Está seguro de que desea eliminar este servicio?</p>
+
+                <div class="alert alert-warning" role="alert">
+                    <strong>Advertencia:</strong> Esta acción no se puede deshacer.
+                </div>
+
+                <dl class="row">
+                    <dt class="col-sm-3">Servicio:</dt>
+                    <dd class="col-sm-9">#{{ servicio.id }}</dd>
+
+                    <dt class="col-sm-3">Cliente:</dt>
+                    <dd class="col-sm-9">{{ servicio.cliente.nombre }}</dd>
+
+                    <dt class="col-sm-3">Fecha:</dt>
+                    <dd class="col-sm-9">{{ servicio.fecha|date:"d/m/Y H:i" }}</dd>
+
+                    <dt class="col-sm-3">Total:</dt>
+                    <dd class="col-sm-9">${{ servicio.total|floatformat:0 }}</dd>
+                </dl>
+
+                <h6>Servicios Realizados:</h6>
+                <ul>
+                    {% for sb in servicio.servicios_base.all %}
+                    <li>{{ sb.nombre }} - ${{ sb.precio_base|floatformat:0 }}</li>
+                    {% empty %}
+                    <li>No se registraron servicios base</li>
+                    {% endfor %}
+                </ul>
+
+                <form method="post" class="mt-4">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-danger">Sí, Eliminar</button>
+                    <a href="{% url 'detalle_servicio' servicio.id %}" class="btn btn-secondary">Cancelar</a>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

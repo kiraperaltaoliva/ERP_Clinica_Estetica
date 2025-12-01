@@ -1,0 +1,46 @@
+{% extends 'erp/base.html' %}
+
+{% block title %}Eliminar Producto - Clínica Estética ERP{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col">
+        <h1>Eliminar Producto</h1>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-6">
+        <div class="card border-danger">
+            <div class="card-header bg-danger text-white">
+                <h5 class="mb-0">Confirmar Eliminación</h5>
+            </div>
+            <div class="card-body">
+                <p>¿Estás seguro de que deseas eliminar el siguiente producto?</p>
+                <dl class="row">
+                    <dt class="col-sm-4">Nombre:</dt>
+                    <dd class="col-sm-8">{{ producto.nombre }}</dd>
+
+                    <dt class="col-sm-4">Precio:</dt>
+                    <dd class="col-sm-8">${{ producto.precio_venta|floatformat:0 }}</dd>
+
+                    <dt class="col-sm-4">Stock:</dt>
+                    <dd class="col-sm-8">{{ producto.stock_actual }}</dd>
+                </dl>
+
+                <div class="alert alert-warning">
+                    <strong>Advertencia:</strong> Esta acción no se puede deshacer.
+                </div>
+
+                <form method="POST">
+                    {% csrf_token %}
+                    <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                        <a href="{% url 'lista_productos' %}" class="btn btn-secondary">Cancelar</a>
+                        <button type="submit" class="btn btn-danger">Eliminar Producto</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

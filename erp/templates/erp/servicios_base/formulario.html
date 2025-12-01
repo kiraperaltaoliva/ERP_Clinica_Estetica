@@ -1,0 +1,45 @@
+{% extends 'erp/base.html' %}
+
+{% block title %}{{ accion }} Servicio - Clínica Estética ERP{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col">
+        <h1>{{ accion }} Servicio en el Catálogo</h1>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-body">
+                <form method="POST">
+                    {% csrf_token %}
+
+                    <div class="mb-3">
+                        <label for="{{ form.nombre.id_for_label }}" class="form-label">{{ form.nombre.label }}</label>
+                        {{ form.nombre }}
+                        {% if form.nombre.errors %}
+                            <div class="text-danger">{{ form.nombre.errors }}</div>
+                        {% endif %}
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="{{ form.precio_base.id_for_label }}" class="form-label">{{ form.precio_base.label }}</label>
+                        {{ form.precio_base }}
+                        {% if form.precio_base.errors %}
+                            <div class="text-danger">{{ form.precio_base.errors }}</div>
+                        {% endif %}
+                        <small class="form-text text-muted">Precio sin decimales (ej: 15000)</small>
+                    </div>
+
+                    <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                        <a href="{% url 'lista_servicios_base' %}" class="btn btn-secondary">Cancelar</a>
+                        <button type="submit" class="btn btn-primary">Guardar Servicio</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,109 @@
+{% extends 'erp/base.html' %}
+
+{% block title %}Dashboard - Clínica Estética ERP{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col">
+        <h1>Dashboard</h1>
+        <p class="text-muted">Resumen general del sistema</p>
+    </div>
+</div>
+
+<!-- Tarjetas de resumen -->
+<div class="row mb-4">
+    <div class="col-md-4 mb-3">
+        <div class="card bg-primary text-white">
+            <div class="card-body">
+                <h5 class="card-title">Clientes Activos</h5>
+                <h2 class="mb-0">{{ total_clientes }}</h2>
+                <a href="{% url 'lista_clientes' %}" class="btn btn-light btn-sm mt-2">Ver todos</a>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4 mb-3">
+        <div class="card bg-success text-white">
+            <div class="card-body">
+                <h5 class="card-title">Productos</h5>
+                <h2 class="mb-0">{{ total_productos }}</h2>
+                <a href="{% url 'lista_productos' %}" class="btn btn-light btn-sm mt-2">Ver inventario</a>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4 mb-3">
+        <div class="card bg-info text-white">
+            <div class="card-body">
+                <h5 class="card-title">Servicios Registrados</h5>
+                <h2 class="mb-0">{{ total_servicios }}</h2>
+                <a href="{% url 'lista_servicios' %}" class="btn btn-light btn-sm mt-2">Ver servicios</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Alertas importantes -->
+<div class="row">
+    <!-- Cumpleaños de hoy -->
+    {% if clientes_cumple %}
+    <div class="col-md-6 mb-3">
+        <div class="card border-warning">
+            <div class="card-header bg-warning text-dark">
+                <h5 class="mb-0">Cumpleaños de Hoy</h5>
+            </div>
+            <div class="card-body">
+                <p>Los siguientes clientes cumplen años hoy y tienen 20% de descuento:</p>
+                <ul class="list-group">
+                    {% for cliente in clientes_cumple %}
+                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                        {{ cliente.nombre }}
+                        <span class="badge bg-warning text-dark">20% OFF</span>
+                    </li>
+                    {% endfor %}
+                </ul>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Productos bajo mínimo -->
+    {% if productos_bajos %}
+    <div class="col-md-6 mb-3">
+        <div class="card border-danger">
+            <div class="card-header bg-danger text-white">
+                <h5 class="mb-0">Productos Bajo Stock Mínimo</h5>
+            </div>
+            <div class="card-body">
+                <p>Estos productos necesitan reposición urgente:</p>
+                <ul class="list-group">
+                    {% for producto in productos_bajos %}
+                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                        {{ producto.nombre }}
+                        <span class="badge bg-danger">Stock: {{ producto.stock_actual }}/{{ producto.stock_minimo }}</span>
+                    </li>
+                    {% endfor %}
+                </ul>
+                <a href="{% url 'productos_bajo_minimo' %}" class="btn btn-danger btn-sm mt-3">Ver todos</a>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+</div>
+
+<!-- Accesos rápidos -->
+<div class="row mt-4">
+    <div class="col">
+        <h3>Accesos Rápidos</h3>
+        <div class="list-group">
+            <a href="{% url 'registrar_cliente' %}" class="list-group-item list-group-item-action">
+                Registrar Nuevo Cliente
+            </a>
+            <a href="{% url 'registrar_producto' %}" class="list-group-item list-group-item-action">
+                Agregar Nuevo Producto
+            </a>
+            <a href="{% url 'registrar_servicio' %}" class="list-group-item list-group-item-action">
+                Registrar Servicio
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,13 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(py -m pip list:*)",
+      "Bash(py -m pip install django==4.2)",
+      "Bash(py manage.py:*)",
+      "Bash(py --version)",
+      "Bash(py:*)"
+    ],
+    "deny": [],
+    "ask": []
+  }
+}

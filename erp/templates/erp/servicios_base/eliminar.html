@@ -1,0 +1,43 @@
+{% extends 'erp/base.html' %}
+
+{% block title %}Eliminar Servicio - Clínica Estética ERP{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col">
+        <h1>Eliminar Servicio del Catálogo</h1>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-6">
+        <div class="card border-danger">
+            <div class="card-header bg-danger text-white">
+                <h5 class="mb-0">Confirmar Eliminación</h5>
+            </div>
+            <div class="card-body">
+                <p>¿Estás seguro de que deseas eliminar el siguiente servicio del catálogo?</p>
+                <dl class="row">
+                    <dt class="col-sm-4">Servicio:</dt>
+                    <dd class="col-sm-8">{{ servicio_base.nombre }}</dd>
+
+                    <dt class="col-sm-4">Precio Base:</dt>
+                    <dd class="col-sm-8">${{ servicio_base.precio_base|floatformat:0 }}</dd>
+                </dl>
+
+                <div class="alert alert-warning">
+                    <strong>Advertencia:</strong> Esta acción no se puede deshacer. El servicio ya no estará disponible para nuevos registros.
+                </div>
+
+                <form method="POST">
+                    {% csrf_token %}
+                    <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                        <a href="{% url 'lista_servicios_base' %}" class="btn btn-secondary">Cancelar</a>
+                        <button type="submit" class="btn btn-danger">Eliminar Servicio</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,62 @@
+{% extends 'erp/base.html' %}
+
+{% block title %}Productos Bajo Mínimo - Clínica Estética ERP{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col">
+        <h1>Productos Bajo Stock Mínimo</h1>
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="{% url 'dashboard' %}">Inicio</a></li>
+                <li class="breadcrumb-item"><a href="{% url 'lista_productos' %}">Productos</a></li>
+                <li class="breadcrumb-item active">Bajo Mínimo</li>
+            </ol>
+        </nav>
+    </div>
+</div>
+
+{% if productos %}
+<div class="alert alert-danger">
+    <strong>ALERTA:</strong> Los siguientes productos necesitan reposición urgente
+</div>
+
+<div class="card border-danger">
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-striped">
+                <thead>
+                    <tr>
+                        <th>Nombre</th>
+                        <th>Stock Actual</th>
+                        <th>Stock Mínimo</th>
+                        <th>Faltante</th>
+                        <th>Precio Venta</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for producto in productos %}
+                    <tr>
+                        <td>{{ producto.nombre }}</td>
+                        <td><span class="badge bg-danger">{{ producto.stock_actual }}</span></td>
+                        <td>{{ producto.stock_minimo }}</td>
+                        <td>{{ producto.stock_minimo|add:"-"|add:producto.stock_actual }}</td>
+                        <td>${{ producto.precio_venta|floatformat:0 }}</td>
+                        <td>
+                            <a href="{% url 'editar_producto' producto.id %}" class="btn btn-sm btn-warning">Reponer Stock</a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% else %}
+<div class="alert alert-success">
+    Excelente! No hay productos bajo el stock mínimo.
+</div>
+<a href="{% url 'lista_productos' %}" class="btn btn-primary">Volver a Inventario</a>
+{% endif %}
+{% endblock %}

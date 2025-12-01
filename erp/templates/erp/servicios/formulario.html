@@ -1,0 +1,273 @@
+{% extends 'erp/base.html' %}
+
+{% block title %}Registrar Servicio - Clínica Estética ERP{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col">
+        <h1>Registrar Servicio</h1>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-body">
+                <form method="POST">
+                    {% csrf_token %}
+
+                    <div class="mb-3">
+                        <label for="{{ form.cliente.id_for_label }}" class="form-label">{{ form.cliente.label }}</label>
+                        {{ form.cliente }}
+                        {% if form.cliente.errors %}
+                            <div class="text-danger">{{ form.cliente.errors }}</div>
+                        {% endif %}
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">{{ form.servicios_base.label }}</label>
+                        <div class="border rounded p-3 bg-light">
+                            {% for checkbox in form.servicios_base %}
+                            <div class="form-check">
+                                {{ checkbox.tag }}
+                                <label class="form-check-label" for="{{ checkbox.id_for_label }}">
+                                    {{ checkbox.choice_label }}
+                                    <span class="badge bg-primary ms-2 precio-badge" data-id="{{ checkbox.choice_value }}"></span>
+                                </label>
+                            </div>
+                            {% endfor %}
+                        </div>
+                        {% if form.servicios_base.errors %}
+                            <div class="text-danger">{{ form.servicios_base.errors }}</div>
+                        {% endif %}
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Productos Utilizados (Opcional)</label>
+                        {{ formset.management_form }}
+                        <div class="border rounded p-3 bg-light" id="productos-container">
+                            <div id="productos-list">
+                                {% for form_producto in formset %}
+                                <div class="row mb-2 producto-row" data-form-index="{{ forloop.counter0 }}">
+                                    <div class="col-md-4">
+                                        {{ form_producto.producto }}
+                                    </div>
+                                    <div class="col-md-2">
+                                        {{ form_producto.cantidad }}
+                                    </div>
+                                    <div class="col-md-3">
+                                        <div class="form-check">
+                                            {{ form_producto.extra }}
+                                            <label class="form-check-label" for="{{ form_producto.extra.id_for_label }}">
+                                                Extra
+                                            </label>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-2">
+                                        <button type="button" class="btn btn-sm btn-danger remove-producto">Quitar</button>
+                                        <div class="d-none">{{ form_producto.DELETE }}</div>
+                                    </div>
+                                </div>
+                                {% endfor %}
+                            </div>
+                            <div class="mt-2">
+                                <button type="button" class="btn btn-sm btn-success" id="add-producto">+ Agregar Producto</button>
+                            </div>
+                        </div>
+                        <small class="form-text text-muted">Agrega productos utilizados. Marca "Extra" si se usó más cantidad de lo normal.</small>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="{{ form.propina.id_for_label }}" class="form-label">{{ form.propina.label }}</label>
+                        {{ form.propina }}
+                        {% if form.propina.errors %}
+                            <div class="text-danger">{{ form.propina.errors }}</div>
+                        {% endif %}
+                    </div>
+
+                    <div class="mb-3">
+                        <div class="card bg-light">
+                            <div class="card-body">
+                                <h5>Resumen del Cobro</h5>
+                                <table class="table table-sm mb-0">
+                                    <tr>
+                                        <td>Subtotal Servicios:</td>
+                                        <td class="text-end"><strong>$<span id="subtotal-servicios">0</span></strong></td>
+                                    </tr>
+                                    <tr>
+                                        <td>Costo Productos:</td>
+                                        <td class="text-end">$<span id="costo-productos">0</span></td>
+                                    </tr>
+                                    <tr>
+                                        <td>Propina:</td>
+                                        <td class="text-end">$<span id="display-propina">0</span></td>
+                                    </tr>
+                                    <tr class="table-primary">
+                                        <td><strong>TOTAL A COBRAR:</strong></td>
+                                        <td class="text-end"><strong class="fs-5">$<span id="total-final">0</span></strong></td>
+                                    </tr>
+                                </table>
+                                <small class="form-text text-muted">Si es el cumpleaños del cliente, se aplicará automáticamente 20% de descuento en servicios al guardar</small>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                        <a href="{% url 'lista_servicios' %}" class="btn btn-secondary">Cancelar</a>
+                        <button type="submit" class="btn btn-primary">Guardar Servicio</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+const preciosServicios = {
+    {% for sb in servicios_base %}
+    {{ sb.id }}: {{ sb.precio_base|floatformat:0 }},
+    {% endfor %}
+};
+
+const preciosProductos = {
+    {% for p in productos %}
+    {{ p.id }}: {{ p.precio_venta|floatformat:0 }},
+    {% endfor %}
+};
+
+const productosOptions = `
+    <option value="">---------</option>
+    {% for p in productos %}
+    <option value="{{ p.id }}">{{ p.nombre }}</option>
+    {% endfor %}
+`;
+
+document.querySelectorAll('.precio-badge').forEach(badge => {
+    const servicioId = badge.getAttribute('data-id');
+    if (preciosServicios[servicioId]) {
+        badge.textContent = '$' + preciosServicios[servicioId];
+    }
+});
+
+function calcularTotal() {
+    let subtotalServicios = 0;
+    let costoProductos = 0;
+
+    // Calcular subtotal de servicios
+    document.querySelectorAll('input[name="servicios_base"]:checked').forEach(checkbox => {
+        const servicioId = parseInt(checkbox.value);
+        subtotalServicios += preciosServicios[servicioId] || 0;
+    });
+
+    // Calcular costo de productos (solo filas visibles)
+    document.querySelectorAll('.producto-row:not(.d-none)').forEach(row => {
+        const productoSelect = row.querySelector('.producto-select');
+        const cantidadInput = row.querySelector('.cantidad-input');
+        const deleteCheckbox = row.querySelector('input[name*="DELETE"]');
+
+        if (productoSelect && cantidadInput && productoSelect.value && !deleteCheckbox?.checked) {
+            const productoId = parseInt(productoSelect.value);
+            const cantidad = parseInt(cantidadInput.value) || 0;
+            const precio = preciosProductos[productoId] || 0;
+            costoProductos += precio * cantidad;
+        }
+    });
+
+    const propina = parseFloat(document.getElementById('id_propina').value) || 0;
+    const totalFinal = subtotalServicios + costoProductos + propina;
+
+    document.getElementById('subtotal-servicios').textContent = Math.round(subtotalServicios);
+    document.getElementById('costo-productos').textContent = Math.round(costoProductos);
+    document.getElementById('display-propina').textContent = Math.round(propina);
+    document.getElementById('total-final').textContent = Math.round(totalFinal);
+}
+
+function agregarProducto() {
+    const totalForms = document.getElementById('id_consumoproducto_set-TOTAL_FORMS');
+    const formIdx = parseInt(totalForms.value);
+
+    const newRow = document.createElement('div');
+    newRow.className = 'row mb-2 producto-row';
+    newRow.setAttribute('data-form-index', formIdx);
+    newRow.innerHTML = `
+        <div class="col-md-4">
+            <select name="consumoproducto_set-${formIdx}-producto" class="form-control producto-select" id="id_consumoproducto_set-${formIdx}-producto">
+                ${productosOptions}
+            </select>
+        </div>
+        <div class="col-md-2">
+            <input type="number" name="consumoproducto_set-${formIdx}-cantidad" value="1" min="1" class="form-control cantidad-input" id="id_consumoproducto_set-${formIdx}-cantidad">
+        </div>
+        <div class="col-md-3">
+            <div class="form-check">
+                <input type="checkbox" name="consumoproducto_set-${formIdx}-extra" class="form-check-input extra-checkbox" id="id_consumoproducto_set-${formIdx}-extra">
+                <label class="form-check-label" for="id_consumoproducto_set-${formIdx}-extra">Extra</label>
+            </div>
+        </div>
+        <div class="col-md-2">
+            <button type="button" class="btn btn-sm btn-danger remove-producto">Quitar</button>
+            <input type="hidden" name="consumoproducto_set-${formIdx}-id" id="id_consumoproducto_set-${formIdx}-id">
+        </div>
+    `;
+
+    document.getElementById('productos-list').appendChild(newRow);
+    totalForms.value = formIdx + 1;
+
+    // Agregar eventos a los nuevos elementos
+    const newSelect = newRow.querySelector('.producto-select');
+    const newInput = newRow.querySelector('.cantidad-input');
+    newSelect.addEventListener('change', calcularTotal);
+    newInput.addEventListener('input', calcularTotal);
+
+    newRow.querySelector('.remove-producto').addEventListener('click', function() {
+        quitarProducto(newRow);
+    });
+}
+
+function quitarProducto(row) {
+    const deleteInput = row.querySelector('input[name*="DELETE"]');
+    if (deleteInput) {
+        // Si es un formulario existente, marcar para eliminación
+        deleteInput.checked = true;
+        row.classList.add('d-none');
+    } else {
+        // Si es nuevo, simplemente remover del DOM
+        row.remove();
+    }
+    calcularTotal();
+}
+
+// Eventos para servicios base
+document.querySelectorAll('input[name="servicios_base"]').forEach(checkbox => {
+    checkbox.addEventListener('change', calcularTotal);
+});
+
+// Eventos para propina
+document.getElementById('id_propina').addEventListener('input', calcularTotal);
+
+// Eventos para productos iniciales
+document.querySelectorAll('.producto-select, .cantidad-input').forEach(element => {
+    element.addEventListener('change', calcularTotal);
+    element.addEventListener('input', calcularTotal);
+});
+
+// Evento para agregar producto
+document.getElementById('add-producto').addEventListener('click', agregarProducto);
+
+// Eventos para quitar productos iniciales
+document.querySelectorAll('.remove-producto').forEach(button => {
+    button.addEventListener('click', function() {
+        quitarProducto(this.closest('.producto-row'));
+    });
+});
+
+// Ocultar filas iniciales vacías excepto la primera
+document.querySelectorAll('.producto-row').forEach((row, index) => {
+    if (index > 0) {
+        row.classList.add('d-none');
+    }
+});
+
+calcularTotal();
+</script>
+{% endblock %}
